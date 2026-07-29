@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clarity — SOP Intelligence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #16233F; --navy-light: #1F3156; --paper: #F3EEE2;
+    --gold: #C9A227; --ink: #1F2A44; --cream: #F5F1E8;
+    --sage: #6E8F6B; --rust: #B5533C; --slate: #8B93A6; --blue: #5C7CB0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--navy); color: var(--cream); font-family: 'Inter', sans-serif; min-height: 100vh; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 36px 24px 80px; }
+
+  header { margin-bottom: 28px; }
+  h1 { font-family: 'Fraunces', serif; font-weight: 700; font-size: 2.3rem; letter-spacing: -0.01em; }
+  .tagline { color: var(--slate); font-size: 0.88rem; margin-top: 4px; max-width: 560px; }
+
+  .layout { display: grid; grid-template-columns: 1fr 380px; gap: 24px; align-items: start; }
+  @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+
+  .panel { background: var(--navy-light); border: 1px solid rgba(201,162,39,0.2); border-radius: 10px; padding: 20px; }
+  .editor-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 12px; flex-wrap: wrap; }
+  .field-select select { background: var(--navy); color: var(--cream); border: 1px solid rgba(255,255,255,0.15); border-radius: 6px; padding: 7px 10px; font-size: 0.8rem; }
+  textarea {
+    width: 100%; min-height: 380px; background: var(--paper); color: var(--ink);
+    border: none; border-radius: 8px; padding: 16px; font-family: 'Inter', sans-serif;
+    font-size: 0.92rem; line-height: 1.55; resize: vertical;
+  }
+  textarea:focus { outline: 2px solid var(--gold); }
+
+  .score-card { text-align: center; padding: 18px 0 22px; border-bottom: 1px solid rgba(255,255,255,0.1); margin-bottom: 16px; }
+  .score-num { font-family: 'IBM Plex Mono', monospace; font-size: 2.8rem; color: var(--gold); line-height: 1; }
+  .score-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--slate); margin-top: 6px; }
+
+  .metric { margin-bottom: 16px; }
+  .metric-top { display: flex; justify-content: space-between; font-size: 0.78rem; margin-bottom: 5px; }
+  .metric-top .name { color: var(--cream); }
+  .metric-top .val { font-family: 'IBM Plex Mono', monospace; color: var(--gold); }
+  .bar-track { background: rgba(255,255,255,0.1); border-radius: 4px; height: 6px; overflow: hidden; }
+  .bar-fill { height: 100%; background: var(--sage); transition: width 0.3s; }
+  .bar-fill.warn { background: var(--rust); }
+
+  .stat-row { display: flex; gap: 10px; margin-bottom: 18px; }
+  .stat-mini { flex: 1; background: rgba(255,255,255,0.04); border-radius: 6px; padding: 10px; text-align: center; }
+  .stat-mini .n { font-family: 'IBM Plex Mono', monospace; font-size: 1.1rem; color: var(--gold); }
+  .stat-mini .l { font-size: 0.62rem; color: var(--slate); text-transform: uppercase; letter-spacing: 0.05em; margin-top: 2px; }
+
+  .section-title { font-family: 'IBM Plex Mono', monospace; font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--slate); margin: 18px 0 10px; }
+  .key-sentence { background: rgba(201,162,39,0.08); border-left: 3px solid var(--gold); padding: 10px 12px; font-size: 0.82rem; line-height: 1.45; margin-bottom: 8px; border-radius: 0 6px 6px 0; color: var(--cream); }
+  .filler-tag { display: inline-block; background: rgba(181,83,60,0.15); color: var(--rust); font-family: 'IBM Plex Mono', monospace; font-size: 0.7rem; padding: 3px 8px; border-radius: 4px; margin: 0 5px 5px 0; }
+  .empty-note { color: var(--slate); font-size: 0.78rem; font-style: italic; }
+
+  .placeholder-msg { color: var(--slate); font-size: 0.85rem; text-align: center; padding: 40px 20px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Clarity</h1>
+    <div class="tagline">Paste your Statement of Purpose. Every score below is computed live in your browser using real NLP techniques — readability formulas, TF-IDF sentence ranking, and field-specific keyword analysis. No API, no server, nothing sent anywhere.</div>
+  </header>
+
+  <div class="layout">
+    <div class="panel">
+      <div class="editor-header">
+        <div class="field-select">
+          <select id="fieldSelect">
+            <option value="or">Operations Research / Industrial Engineering</option>
+            <option value="ds">Data Science</option>
+            <option value="cs">Computer Science</option>
+            <option value="general">General / Any STEM Field</option>
+          </select>
+        </div>
+      </div>
+      <textarea id="sopInput" placeholder="Paste your Statement of Purpose draft here to get instant feedback..."></textarea>
+    </div>
+
+    <div class="panel" id="results">
+      <div class="placeholder-msg">Start typing or paste your SOP — analysis appears here instantly.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const FIELD_KEYWORDS = {
+    or: ["optimization","operations research","linear programming","stochastic","supply chain","logistics","simulation","algorithm","efficiency","modeling","analytics","decision-making","resource allocation","systems","industrial engineering","scheduling","queueing","heuristic","data-driven"],
+    ds: ["machine learning","data","model","statistics","python","neural network","prediction","dataset","regression","classification","deep learning","analysis","algorithm","feature","training","inference"],
+    cs: ["algorithm","software","system","programming","architecture","computation","data structure","code","engineering","design","scalability","performance","development"],
+    general: ["research","analysis","problem-solving","methodology","innovation","project","technical","skills","curriculum","faculty","collaboration","impact"]
+  };
+  const FILLER_WORDS = ["very","really","things","stuff","basically","actually","just","literally","kind of","sort of","a lot","interesting","good","nice","great","in order to","due to the fact that"];
+
+  const SYLLABLE_EXC = {};
+
+  function countSyllables(word) {
+    word = word.toLowerCase().replace(/[^a-z]/g, '');
+    if (word.length <= 3) return 1;
+    word = word.replace(/(?:[^laeiouy]es|ed|[^laeiouy]e)$/, '');
+    word = word.replace(/^y/, '');
+    const matches = word.match(/[aeiouy]{1,2}/g);
+    return matches ? matches.length : 1;
+  }
+
+  function splitSentences(text) {
+    return text.replace(/\s+/g, ' ').trim().split(/(?<=[.!?])\s+/).filter(s => s.trim().length > 0);
+  }
+  function tokenize(text) {
+    return (text.toLowerCase().match(/[a-z']+/g)) || [];
+  }
+
+  function fleschScore(text, sentences, words) {
+    if (sentences.length === 0 || words.length === 0) return 0;
+    const totalSyllables = words.reduce((sum, w) => sum + countSyllables(w), 0);
+    const score = 206.835 - 1.015 * (words.length / sentences.length) - 84.6 * (totalSyllables / words.length);
+    return Math.max(0, Math.min(100, score));
+  }
+
+  function rankSentencesByTFIDF(sentences) {
+    const sentTokens = sentences.map(s => tokenize(s));
+    const df = {};
+    sentTokens.forEach(tokens => {
+      new Set(tokens).forEach(t => { df[t] = (df[t] || 0) + 1; });
+    });
+    const N = sentences.length;
+    const scores = sentTokens.map((tokens, i) => {
+      const tf = {};
+      tokens.forEach(t => { tf[t] = (tf[t] || 0) + 1; });
+      let score = 0;
+      Object.keys(tf).forEach(t => {
+        const idf = Math.log(N / (df[t] || 1) + 1);
+        score += tf[t] * idf;
+      });
+      return { index: i, score: tokens.length ? score / tokens.length : 0, text: sentences[i] };
+    });
+    return scores.sort((a, b) => b.score - a.score);
+  }
+
+  function keywordCoverage(text, field) {
+    const lower = text.toLowerCase();
+    const bank = FIELD_KEYWORDS[field];
+    const found = bank.filter(kw => lower.includes(kw));
+    return { pct: Math.round((found.length / bank.length) * 100), found, missing: bank.filter(k => !found.includes(k)) };
+  }
+
+  function findFillers(text) {
+    const lower = text.toLowerCase();
+    const found = {};
+    FILLER_WORDS.forEach(f => {
+      const re = new RegExp('\\b' + f.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'g');
+      const matches = lower.match(re);
+      if (matches) found[f] = matches.length;
+    });
+    return found;
+  }
+
+  function readabilityLabel(score) {
+    if (score >= 60) return { label: "Easy to read", warn: false };
+    if (score >= 40) return { label: "Moderately complex", warn: false };
+    return { label: "Dense / hard to read", warn: true };
+  }
+
+  function analyze() {
+    const text = document.getElementById('sopInput').value.trim();
+    const field = document.getElementById('fieldSelect').value;
+    const results = document.getElementById('results');
+
+    if (text.length < 40) {
+      results.innerHTML = '<div class="placeholder-msg">Keep writing — analysis appears once there\'s enough text (40+ characters).</div>';
+      return;
+    }
+
+    const sentences = splitSentences(text);
+    const words = tokenize(text);
+    const flesch = fleschScore(text, sentences, words);
+    const readLabel = readabilityLabel(flesch);
+    const coverage = keywordCoverage(text, field);
+    const fillers = findFillers(text);
+    const fillerCount = Object.values(fillers).reduce((a,b) => a+b, 0);
+    const topSentences = rankSentencesByTFIDF(sentences).slice(0, 3);
+    const avgSentLen = sentences.length ? Math.round(words.length / sentences.length) : 0;
+
+    const fillerScore = Math.max(0, 100 - fillerCount * 8);
+    const overall = Math.round((flesch * 0.35) + (coverage.pct * 0.4) + (fillerScore * 0.25));
+
+    let fillerHtml = Object.keys(fillers).length
+      ? Object.entries(fillers).map(([w,c]) => `<span class="filler-tag">${w} × ${c}</span>`).join('')
+      : '<div class="empty-note">No common filler words detected. Clean.</div>';
+
+    let sentHtml = topSentences.map(s => `<div class="key-sentence">${escapeHtml(s.text)}</div>`).join('');
+
+    results.innerHTML = `
+      <div class="score-card">
+        <div class="score-num">${overall}</div>
+        <div class="score-label">Overall Readiness Score</div>
+      </div>
+
+      <div class="stat-row">
+        <div class="stat-mini"><div class="n">${words.length}</div><div class="l">Words</div></div>
+        <div class="stat-mini"><div class="n">${sentences.length}</div><div class="l">Sentences</div></div>
+        <div class="stat-mini"><div class="n">${avgSentLen}</div><div class="l">Avg Words/Sent</div></div>
+      </div>
+
+      <div class="metric">
+        <div class="metric-top"><span class="name">Readability (${readLabel.label})</span><span class="val">${Math.round(flesch)}/100</span></div>
+        <div class="bar-track"><div class="bar-fill ${readLabel.warn ? 'warn' : ''}" style="width:${flesch}%"></div></div>
+      </div>
+
+      <div class="metric">
+        <div class="metric-top"><span class="name">Field Keyword Coverage</span><span class="val">${coverage.pct}%</span></div>
+        <div class="bar-track"><div class="bar-fill" style="width:${coverage.pct}%"></div></div>
+      </div>
+
+      <div class="metric">
+        <div class="metric-top"><span class="name">Filler Word Control</span><span class="val">${fillerScore}/100</span></div>
+        <div class="bar-track"><div class="bar-fill ${fillerScore < 60 ? 'warn' : ''}" style="width:${fillerScore}%"></div></div>
+      </div>
+
+      <div class="section-title">Filler Words Found</div>
+      ${fillerHtml}
+
+      <div class="section-title">Your 3 Most Distinctive Sentences (TF-IDF)</div>
+      ${sentHtml}
+    `;
+  }
+
+  function escapeHtml(str) {
+    const div = document.createElement('div'); div.textContent = str; return div.innerHTML;
+  }
+
+  document.getElementById('sopInput').addEventListener('input', analyze);
+  document.getElementById('fieldSelect').addEventListener('change', analyze);
+</script>
+</body>
+</html>
